@@ -1,0 +1,5 @@
+{
+  "name": "SplitUp",
+  "description": "A web app that calculates how much each person owes in a group outing and generates the final settlement transactions (who pays whom).",
+  "requestFramePermissions": []
+}
