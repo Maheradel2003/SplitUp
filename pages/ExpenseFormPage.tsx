@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
 import { Expense, Item, ExpenseCategory } from '../types';
 import PageWrapper from '../components/common/PageWrapper';
@@ -9,9 +9,10 @@ import Input from '../components/common/Input';
 import Select from '../components/common/Select';
 import Button from '../components/common/Button';
 import ItemsEditor from '../components/ItemsEditor';
-import NotFoundPage from './NotFoundPage';
 import ConfirmationModal from '../components/common/ConfirmationModal';
 import { formatCurrency } from '../utils';
+import SegmentedControl from '../components/common/SegmentedControl';
+import Avatar from '../components/common/Avatar';
 
 const ExpenseFormPage: React.FC = () => {
   const { outingId, expenseId } = useParams<{ outingId: string; expenseId?: string }>();
@@ -93,12 +94,18 @@ const ExpenseFormPage: React.FC = () => {
     setIsModalOpen(false);
   };
   
-  if (!outing) return <NotFoundPage />;
+  if (!outing) return <Navigate to="/home" replace />;
+  
+  const payer = outing.participants.find(p => p.id === payerId);
 
   const Actions = () => (
     <>
       {isEditMode && (
-          <Button variant='ghost' size='sm' onClick={() => setIsModalOpen(true)}>Delete</Button>
+          <button onClick={() => setIsModalOpen(true)} className="text-brand-danger hover:text-red-400 p-2 rounded-full transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
       )}
     </>
   );
@@ -107,28 +114,56 @@ const ExpenseFormPage: React.FC = () => {
     <form onSubmit={handleSubmit}>
       <Header title={isEditMode ? 'Edit Expense' : 'Add Expense'} backTo={`/outing/${outingId}`} actions={<Actions />} />
       <PageWrapper footer={
-          <Button type="submit" fullWidth>Save Expense</Button>
+          <Button type="submit" fullWidth size="lg">Save Expense</Button>
       }>
         <div className="space-y-6">
-          <Input label="Expense Name" id="expense-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g., Lunch" error={errors.name}/>
-          <Select label="Category" id="expense-category" value={category} onChange={(e) => setCategory(e.target.value as ExpenseCategory)}>
-            <option value={ExpenseCategory.PersonalItems}>Personal Items</option>
-            <option value={ExpenseCategory.SharedEqual}>Shared Equally</option>
-          </Select>
-          <Select label="Paid By" id="payer" value={payerId} onChange={(e) => setPayerId(e.target.value)} error={errors.payerId}>
-            <option value="" disabled>Select a participant</option>
-            {outing.participants.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </Select>
-          <Input label="Total Amount (EGP)" id="total-amount" type="number" step="0.01" value={totalAmount} onChange={(e) => setTotalAmount(e.target.value)} placeholder="e.g., 500.00" error={errors.totalAmount}/>
+            <div className="text-center p-4 bg-brand-surface rounded-lg border border-brand-border">
+                <label htmlFor="total-amount" className="text-sm text-brand-muted">Total Amount</label>
+                <input
+                    id="total-amount"
+                    type="number"
+                    step="0.01"
+                    value={totalAmount}
+                    onChange={(e) => setTotalAmount(e.target.value)}
+                    placeholder="0.00"
+                    className="bg-transparent text-5xl font-extrabold text-brand-text text-center w-full focus:outline-none"
+                />
+                 {errors.totalAmount && <p className="mt-1 text-sm text-brand-danger">{errors.totalAmount}</p>}
+            </div>
+
+            <Input label="Description" id="expense-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g., Dinner at Mario's" error={errors.name}/>
+            
+            <div className="relative">
+                <label className="block text-sm font-medium text-brand-muted mb-1">Paid By</label>
+                <div className="flex items-center gap-3 bg-brand-surface p-3 rounded-lg border border-brand-border">
+                    {payer && <Avatar name={payer.name} size="md" />}
+                    <Select id="payer" value={payerId} onChange={(e) => setPayerId(e.target.value)} error={errors.payerId} className="!p-0 !bg-transparent !border-0 !ring-0 !shadow-none">
+                        <option value="" disabled>Select a participant</option>
+                        {outing.participants.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    </Select>
+                </div>
+            </div>
+
+            <SegmentedControl
+                options={[
+                    { label: 'Personal Items', value: ExpenseCategory.PersonalItems },
+                    { label: 'Shared Equal', value: ExpenseCategory.SharedEqual }
+                ]}
+                value={category}
+                onChange={(value) => setCategory(value)}
+            />
 
           {category === ExpenseCategory.PersonalItems && (
             <>
               {unassignedAmountPiasters !== 0 && (
-                <div className={`p-3 rounded-md text-sm ${unassignedAmountPiasters > 0 ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800'}`}>
+                <div className={`p-3 rounded-lg text-sm font-semibold flex items-center gap-2 ${unassignedAmountPiasters > 0 ? 'bg-brand-warning-bg text-brand-warning' : 'bg-red-900/50 text-brand-danger'}`}>
+                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                     <path fillRule="evenodd" d="M8.257 3.099c.636-1.21 2.351-1.21 2.988 0l4.313 8.23c.636 1.21-.29 2.671-1.494 2.671H5.438c-1.204 0-2.13-1.461-1.494-2.671l4.313-8.23zM9 11a1 1 0 112 0v2a1 1 0 11-2 0v-2zm1-4a1 1 0 00-1 1v1a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                   </svg>
                   {unassignedAmountPiasters > 0 
-                    ? `Warning: ${formatCurrency(unassignedAmountPiasters)} is unassigned.`
-                    : `Warning: Item total exceeds expense total by ${formatCurrency(Math.abs(unassignedAmountPiasters))}.`
-                  } The expense total will be used for calculation.
+                    ? `${formatCurrency(unassignedAmountPiasters)} left to assign.`
+                    : `Item total exceeds by ${formatCurrency(Math.abs(unassignedAmountPiasters))}.`
+                  }
                 </div>
               )}
               <ItemsEditor items={items} setItems={setItems} participants={outing.participants} />

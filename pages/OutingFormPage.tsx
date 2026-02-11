@@ -74,13 +74,13 @@ const OutingFormPage: React.FC = () => {
       if (isEditMode) {
           navigate(`/outing/${outingId}`);
       } else {
-          navigate('/');
+          navigate('/home');
       }
   }
 
   return (
     <form onSubmit={handleSubmit}>
-      <Header title={isEditMode ? 'Edit Outing' : 'Create Outing'} backTo={isEditMode ? `/outing/${outingId}` : '/'} />
+      <Header title={isEditMode ? 'Edit Outing' : 'Create Outing'} backTo={isEditMode ? `/outing/${outingId}` : '/home'} />
       <PageWrapper footer={
         <div className="flex gap-3">
           <Button type="button" variant="secondary" onClick={handleCancel} fullWidth>Cancel</Button>
@@ -94,7 +94,7 @@ const OutingFormPage: React.FC = () => {
             value={name}
             onChange={(e) => setName(e.target.value)}
             error={errors.name}
-            placeholder="e.g., Beach Day"
+            placeholder="e.g., Summer Trip to Dahab"
           />
           <Input
             label="Date"
@@ -108,7 +108,7 @@ const OutingFormPage: React.FC = () => {
             setParticipants={setParticipants}
             getParticipantUsage={getParticipantUsage}
           />
-          {errors.participants && <p className="text-sm text-red-600">{errors.participants}</p>}
+          {errors.participants && <p className="text-sm text-brand-danger font-semibold">⚠️ {errors.participants}</p>}
         </div>
       </PageWrapper>
     </form>

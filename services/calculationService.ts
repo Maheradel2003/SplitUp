@@ -111,3 +111,7 @@ export const getUnassignedAmount = (expense: Expense): number => {
 export const hasAnyUnassigned = (outing: Outing): boolean => {
     return outing.expenses.some(exp => getUnassignedAmount(exp) > 0);
 }
+
+export const calculateTotalOutingExpense = (outing: Outing): number => {
+    return outing.expenses.reduce((total, expense) => total + expense.totalAmountPiasters, 0);
+}

@@ -1,29 +1,32 @@
 
-import React, { InputHTMLAttributes } from 'react';
+import React, { InputHTMLAttributes, forwardRef } from 'react';
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   error?: string;
 }
 
-const Input: React.FC<InputProps> = ({ label, id, error, className, ...props }) => {
+const Input = forwardRef<HTMLInputElement, InputProps>(({ label, id, error, className, ...props }, ref) => {
   return (
     <div className="w-full">
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+      <label htmlFor={id} className="block text-sm font-medium text-brand-muted mb-1">
         {label}
       </label>
       <input
         id={id}
-        className={`w-full px-3 py-2 border rounded-lg shadow-sm focus:outline-none focus:ring-2 transition-colors bg-white dark:bg-slate-700 dark:text-slate-100 dark:placeholder-slate-400 ${
+        ref={ref}
+        className={`w-full px-3 py-2 border rounded-lg shadow-sm focus:outline-none focus:ring-2 transition-colors bg-brand-surface text-brand-text placeholder-brand-muted ${
           error
-            ? 'border-red-500 focus:ring-red-500'
-            : 'border-slate-300 dark:border-slate-600 focus:ring-brand-primary-500'
+            ? 'border-brand-danger focus:ring-brand-danger'
+            : 'border-brand-border focus:border-brand-primary focus:ring-brand-primary'
         } ${className}`}
         {...props}
       />
-      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-sm text-brand-danger">{error}</p>}
     </div>
   );
-};
+});
+
+Input.displayName = 'Input';
 
 export default Input;

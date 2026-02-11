@@ -33,11 +33,11 @@ const updateLocalStorage = (data: AppData) => {
 export const useAppStore = create<AppState>((set, get) => ({
   data: { version: 1, outings: [] },
   isLoading: true,
-  theme: 'light',
+  theme: 'dark',
   initializeStore: () => {
     const initialData = loadData();
     const savedTheme = localStorage.getItem('splitup-theme') as Theme | null;
-    set({ data: initialData, isLoading: false, theme: savedTheme || 'light' });
+    set({ data: initialData, isLoading: false, theme: savedTheme || 'dark' });
   },
   toggleTheme: () => {
     const newTheme = get().theme === 'light' ? 'dark' : 'light';

@@ -44,7 +44,7 @@ const ParticipantEditor: React.FC<ParticipantEditorProps> = ({ participants, set
 
   return (
     <div className="space-y-4">
-      <label className="block text-sm font-medium text-slate-700">Participants</label>
+      <label className="block text-sm font-medium text-brand-muted">👥 Participants</label>
       <div className="space-y-2">
         {participants.map((p, index) => (
           <div key={p.id} className="flex items-center gap-2">
@@ -59,7 +59,7 @@ const ParticipantEditor: React.FC<ParticipantEditorProps> = ({ participants, set
             <button
               type="button"
               onClick={() => handleRemoveParticipant(p.id)}
-              className="text-red-500 hover:text-red-700 p-2 rounded-full mt-5 disabled:opacity-50"
+              className="text-brand-danger hover:text-red-400 p-2 rounded-full mt-5 disabled:opacity-50"
               disabled={getParticipantUsage(p.id)}
               title={getParticipantUsage(p.id) ? "Cannot remove participant in use" : "Remove participant"}
             >
@@ -81,8 +81,8 @@ const ParticipantEditor: React.FC<ParticipantEditorProps> = ({ participants, set
           className="!mb-0"
           placeholder="e.g., Mohamed"
         />
-        <Button type="button" onClick={handleAddParticipant} className="whitespace-nowrap">
-          Add
+        <Button type="button" onClick={handleAddParticipant} variant="secondary" className="whitespace-nowrap">
+          + Add
         </Button>
       </div>
     </div>

@@ -13,7 +13,7 @@ const PageWrapper: React.FC<PageWrapperProps> = ({ children, footer }) => {
         {children}
       </main>
       {footer && (
-        <footer className="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 p-4 shadow-lg md:max-w-2xl md:mx-auto md:rounded-t-lg">
+        <footer className="fixed bottom-0 left-0 right-0 bg-brand-surface/80 dark:bg-brand-surface/80 backdrop-blur-sm border-t border-brand-border p-4 shadow-lg md:max-w-2xl md:mx-auto md:rounded-t-lg">
           {footer}
         </footer>
       )}
