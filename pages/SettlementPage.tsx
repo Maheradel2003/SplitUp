@@ -75,7 +75,7 @@ const SettlementPage: React.FC = () => {
 
   return (
     <>
-      <Header title="Settlement" backTo={`/outing/${outingId}`} />
+      <Header title="Settlement" backTo={`/outing/${outingId}`} showUndoRedo />
       <PageWrapper footer={
         <div className="space-y-3">
           <Button onClick={handleShare} fullWidth size="lg">

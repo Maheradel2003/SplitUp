@@ -12,10 +12,14 @@ import ParticipantEditor from '../components/ParticipantEditor';
 const OutingFormPage: React.FC = () => {
   const { outingId } = useParams<{ outingId: string }>();
   const navigate = useNavigate();
-  const { getOuting, addOuting, updateOuting } = useAppStore();
-
+  
+  const addOuting = useAppStore(state => state.addOuting);
+  const updateOuting = useAppStore(state => state.updateOuting);
+  
   const isEditMode = Boolean(outingId);
-  const outing = isEditMode ? getOuting(outingId!) : null;
+  const outing = useAppStore(state => 
+    isEditMode && outingId ? state.data.outings.find(o => o.id === outingId) : null
+  );
 
   const [name, setName] = useState('');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
@@ -80,7 +84,11 @@ const OutingFormPage: React.FC = () => {
 
   return (
     <form onSubmit={handleSubmit}>
-      <Header title={isEditMode ? 'Edit Outing' : 'Create Outing'} backTo={isEditMode ? `/outing/${outingId}` : '/home'} />
+      <Header 
+        title={isEditMode ? 'Edit Outing' : 'Create Outing'} 
+        backTo={isEditMode ? `/outing/${outingId}` : '/home'} 
+        showUndoRedo
+      />
       <PageWrapper footer={
         <div className="flex gap-3">
           <Button type="button" variant="secondary" onClick={handleCancel} fullWidth>Cancel</Button>

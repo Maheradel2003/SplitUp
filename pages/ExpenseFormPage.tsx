@@ -17,11 +17,22 @@ import Avatar from '../components/common/Avatar';
 const ExpenseFormPage: React.FC = () => {
   const { outingId, expenseId } = useParams<{ outingId: string; expenseId?: string }>();
   const navigate = useNavigate();
-  const { getOuting, getExpense, addExpense, updateExpense, deleteExpense } = useAppStore();
+  
+  const addExpense = useAppStore(state => state.addExpense);
+  const updateExpense = useAppStore(state => state.updateExpense);
+  const deleteExpense = useAppStore(state => state.deleteExpense);
 
   const isEditMode = Boolean(expenseId);
-  const outing = outingId ? getOuting(outingId) : null;
-  const expense = isEditMode && outingId ? getExpense(outingId, expenseId!) : null;
+
+  const outing = useAppStore(state => 
+    outingId ? state.data.outings.find(o => o.id === outingId) : null
+  );
+  
+  const expense = useAppStore(state => {
+    if (!isEditMode || !outingId || !expenseId) return null;
+    const o = state.data.outings.find(o => o.id === outingId);
+    return o ? o.expenses.find(e => e.id === expenseId) : null;
+  });
 
   const [name, setName] = useState('');
   const [category, setCategory] = useState<ExpenseCategory>(ExpenseCategory.PersonalItems);
@@ -112,7 +123,12 @@ const ExpenseFormPage: React.FC = () => {
 
   return (
     <form onSubmit={handleSubmit}>
-      <Header title={isEditMode ? 'Edit Expense' : 'Add Expense'} backTo={`/outing/${outingId}`} actions={<Actions />} />
+      <Header 
+        title={isEditMode ? 'Edit Expense' : 'Add Expense'} 
+        backTo={`/outing/${outingId}`} 
+        actions={<Actions />}
+        showUndoRedo
+      />
       <PageWrapper footer={
           <Button type="submit" fullWidth size="lg">Save Expense</Button>
       }>

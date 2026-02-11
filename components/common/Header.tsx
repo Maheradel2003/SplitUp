@@ -1,11 +1,12 @@
-
 import React, { ReactNode } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import UndoRedoControls from './UndoRedoControls';
 
 interface HeaderProps {
   title: string;
   backTo?: string;
   actions?: ReactNode;
+  showUndoRedo?: boolean;
 }
 
 const SplitUpLogo = () => (
@@ -16,7 +17,7 @@ const SplitUpLogo = () => (
     </svg>
 )
 
-const Header: React.FC<HeaderProps> = ({ title, backTo, actions }) => {
+const Header: React.FC<HeaderProps> = ({ title, backTo, actions, showUndoRedo = false }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const isHomePage = location.pathname === '/home';
@@ -49,6 +50,7 @@ const Header: React.FC<HeaderProps> = ({ title, backTo, actions }) => {
       )}
 
       <div className="flex items-center gap-2">
+        {showUndoRedo && <UndoRedoControls />}
         {actions}
       </div>
     </header>

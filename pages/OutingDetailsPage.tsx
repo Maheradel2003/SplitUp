@@ -36,7 +36,7 @@ const OutingDetailsPage: React.FC = () => {
 
   return (
     <>
-      <Header title={outing.name} backTo="/home" actions={<EditButton />} />
+      <Header title={outing.name} backTo="/home" actions={<EditButton />} showUndoRedo />
       <PageWrapper footer={
         <Button onClick={() => navigate(`/outing/${outingId}/settlement`)} fullWidth size="lg">View Settlement</Button>
       }>
